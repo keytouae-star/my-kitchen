@@ -1,7 +1,7 @@
 /* My Kitchen service worker: the app opens offline.
    App files and the recipe list are network-first (so updates arrive when online)
    with the cached copy as the offline fallback. Fonts and recipe photos are cached as they load. */
-const CACHE = "mykitchen-v30";
+const CACHE = "mykitchen-v31";
 const APP = ["./", "index.html", "core.js", "stock.js", "app.js", "recipes.json", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -14,6 +14,8 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  // the sync engine sends its code in the X-Sync-Code header, and a plain re-fetch would drop it
+  if (url.pathname.startsWith("/sync")) return;
   if (url.origin === location.origin) {
     // network first, fall back to cache (ignore ?share params and cache-busting queries)
     e.respondWith(

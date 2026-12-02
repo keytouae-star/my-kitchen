@@ -5,7 +5,7 @@
   const MKStock = window.MKStock;
   const MEALDB = "https://www.themealdb.com/api/json/v1/1/";
   const QUICK_MIN = 20;
-  const APP_VERSION = 30; // shown in Settings so you can tell the tablet has updated
+  const APP_VERSION = 31; // shown in Settings so you can tell the tablet has updated
   const EXAMPLE = ["egg", "onion", "garlic", "tomato", "potato", "rice", "pasta", "cheese", "milk", "butter", "lemon", "bread", "cumin", "paprika", "soy_sauce", "chicken", "canned_tomato", "flour", "sugar", "baking_powder"];
   const BASIC_CHOICES = ["salt", "pepper", "oil", "water", "sugar", "flour", "vinegar", "butter", "ghee", "garlic", "onion", "rice", "cumin", "turmeric"];
 
@@ -31,6 +31,12 @@
     set(k, v) { try { localStorage.setItem("mk." + k, JSON.stringify(v)); } catch (e) {} },
   };
   let toastTimer;
+  // ---------- sync bookkeeping (v31): what changed, and when ----------
+  const SYNC_FIELDS = ["have", "equip", "basics", "favs", "hidden", "hiddenRecipes", "shop", "plan", "notes", "family", "cookLog", "tasteIgnore", "useSoon", "lastCooked", "stock", "units"];
+  const SYNC_SETS = new Set(["have", "equip", "basics", "favs", "hidden", "hiddenRecipes", "useSoon"]);
+  let syncAt = LS.get("syncAt", {}) || {}, syncSeen = LS.get("syncSeen", {}) || {};
+  let syncStatus = "", syncBusy = false, syncTimer = null, syncAgain = false;
+  function syncValue(f) { const v = S[f]; return SYNC_SETS.has(f) ? [...v] : v; }
   function toast(msg) {
     const t = $("#toast");
     t.textContent = msg; t.hidden = false;
@@ -106,6 +112,20 @@
     LS.set("openGroups", [...S.openGroups]);
     LS.set("plan", S.plan); LS.set("notes", S.notes); LS.set("useSoon", [...S.useSoon]); LS.set("lastCooked", S.lastCooked); LS.set("stock", S.stock); LS.set("speak", S.speak);
     LS.set("family", S.family); LS.set("cookLog", S.cookLog); LS.set("eating", S.eating); LS.set("tasteIgnore", S.tasteIgnore);
+    noteSyncChanges();
+  }
+  // stamp the fields that changed since the last save, so sync knows which copy is newest
+  function noteSyncChanges() {
+    const now = Date.now();
+    let changed = false;
+    for (const f of SYNC_FIELDS) {
+      if (f === "have" && S.example) continue; // the demo kitchen is never pushed
+      const v = JSON.stringify(syncValue(f));
+      if (syncSeen[f] === v) continue;
+      syncSeen[f] = v; syncAt[f] = now; changed = true;
+    }
+    if (changed) { LS.set("syncAt", syncAt); LS.set("syncSeen", syncSeen); }
+    syncSoon(); // recipes are not a field, so a save always gets a chance to sync
   }
   // ---------- dates (local time, so "today" is right in the UAE) ----------
   const dayKey = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -1172,8 +1192,8 @@
         if (!out.diet) out.diet = MK.inferDiet(out.need);
         if (!out.equipment.length) out.equipment = MK.inferEquipment(out.steps);
         MK.swapRecipe(out);
-        if (photoBlob) { await dbPut("photos", photoBlob, out.id); forgetPhoto(out.id); }
-        else if (photoRemoved) { await dbDel("photos", out.id).catch(() => {}); forgetPhoto(out.id); }
+        if (photoBlob) { await dbPut("photos", photoBlob, out.id); out.photoAt = Date.now(); forgetPhoto(out.id); }
+        else if (photoRemoved) { await dbDel("photos", out.id).catch(() => {}); out.photoAt = Date.now(); forgetPhoto(out.id); }
         else if (fromPreview && r.imageUrl && !r.photo) await fetchPhoto(out);
         await saveMine(out);
         toast("Recipe saved");
@@ -1203,6 +1223,7 @@
 
   // ---------- saving ----------
   async function saveMine(r) {
+    r.at = Date.now();
     await dbPut("recipes", r);
     S.mine = S.mine.filter((x) => x.id !== r.id).concat(r);
     S.hidden.delete(r.id);
@@ -1212,6 +1233,9 @@
     await dbDel("recipes", id); await dbDel("photos", id).catch(() => {});
     forgetPhoto(id);
     S.mine = S.mine.filter((x) => x.id !== id);
+    const del = LS.get("syncDel", {}) || {};
+    del[id] = Date.now(); LS.set("syncDel", del);
+    syncSoon();
   }
   async function fetchPhoto(r) {
     if (!r.imageUrl) return;
@@ -1219,7 +1243,7 @@
       const res = await fetch(r.imageUrl, { mode: "cors" });
       if (!res.ok) return;
       const b = await resizeImage(await res.blob(), 900);
-      if (b) { await dbPut("photos", b, r.id); r.photo = true; forgetPhoto(r.id); }
+      if (b) { await dbPut("photos", b, r.id); r.photo = true; r.photoAt = Date.now(); forgetPhoto(r.id); }
     } catch (e) { /* keep imageUrl only; shows when online */ }
   }
   async function saveImported(r) {
@@ -1647,6 +1671,22 @@
     }) : [h("p", { class: "hint", text: "No stock counted yet. Send a shopping list on WhatsApp or use \"I bought these\"." })]));
     const mineN = S.mine.length;
     $("#aboutText").textContent = `App version ${APP_VERSION}. ${allRecipes().length} recipes available (${S.builtin.length} built-in, ${mineN} yours or saved). Built-in recipe list updated ${S.feed.updated || "–"}. Everything is stored on this device and works offline. Online search uses TheMealDB's free recipe library.`;
+    const syncBox = $("#syncBox");
+    if (syncBox) {
+      const code = syncCodeNow();
+      syncBox.replaceChildren(...(code ? [
+        h("div", { class: "row", style: "gap:8px;align-items:center;margin-bottom:8px" },
+          h("code", { class: "input", style: "flex:1;min-width:0;font-size:.95rem", text: code }),
+          h("button", { class: "btn small", type: "button", onclick: copySyncCode }, "Copy")),
+        h("p", { class: "hint", id: "syncStatus", style: "margin-bottom:10px", text: syncLabel() }),
+        h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => syncNow() }, "Sync now"), h("button", { class: "btn quiet", type: "button", onclick: turnOffSync }, "Turn off on this device")),
+        h("p", { class: "hint", style: "margin-top:8px", text: "Anyone with this code can see your kitchen. Keep it private." }),
+      ] : [
+        h("p", { class: "hint", style: "margin-bottom:10px", text: "Start on the device that has your real kitchen; join on the others." }),
+        h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: startSync }, "Start sync on this device"), h("button", { class: "btn", type: "button", onclick: joinSync }, "Join with a code")),
+        h("p", { class: "hint", id: "syncStatus", style: "margin-top:8px", text: syncStatus }),
+      ]));
+    }
   }
   async function makeBackup() {
     const photos = {};
@@ -1685,8 +1725,12 @@
       const data = JSON.parse(await file.text());
       if (data.app !== "my-kitchen" || !Array.isArray(data.recipes)) throw new Error("not a My Kitchen backup");
       if (!confirm(`Restore ${plural(data.recipes.length, "recipe")} from ${String(data.saved || "").slice(0, 10)}? Recipes with the same name are replaced; others stay.`)) return;
-      for (const r of data.recipes) await dbPut("recipes", r);
-      for (const id in data.photos || {}) { const b = await (await fetch(data.photos[id])).blob(); await dbPut("photos", b, id); forgetPhoto(id); }
+      for (const r of data.recipes) { r.at = Date.now(); await dbPut("recipes", r); }
+      for (const id in data.photos || {}) {
+        const b = await (await fetch(data.photos[id])).blob(); await dbPut("photos", b, id); forgetPhoto(id);
+        const r = data.recipes.find((x) => x.id === id);
+        if (r) { r.photo = true; r.photoAt = Date.now(); await dbPut("recipes", r); }
+      }
       const st = data.state || {};
       if (st.have) { S.have = new Set(st.have); S.example = false; }
       if (st.equip) S.equip = new Set(st.equip);
@@ -1712,6 +1756,203 @@
     } catch (e) {
       $("#backupMsg").textContent = "That file couldn't be restored: " + e.message + ".";
     }
+  }
+
+  // ---------- sync between devices (v31) ----------
+  const SYNC_DEFAULT = "https://my-kitchen-helper.mk-home.workers.dev";
+  const syncBase = () => helperBase() || SYNC_DEFAULT;
+  const syncCodeNow = () => LS.get("syncCode", "") || "";
+  function setSyncStatus(t) { syncStatus = t || ""; const el = $("#syncStatus"); if (el) el.textContent = syncStatus; }
+  function syncLabel() {
+    if (syncStatus) return syncStatus;
+    const last = LS.get("syncLast", 0);
+    return last ? "Last synced " + new Date(last).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "Not synced yet";
+  }
+  function syncLocalDoc() {
+    const doc = { v: 1, rev: LS.get("syncRev", 0) || 0, recipes: {}, del: LS.get("syncDel", {}) || {}, fields: {} };
+    for (const r of S.mine) if (r && r.id) doc.recipes[r.id] = r;
+    for (const f of SYNC_FIELDS) {
+      if (f === "have" && S.example) continue;
+      doc.fields[f] = { v: syncValue(f), at: syncAt[f] || 0 };
+    }
+    return doc;
+  }
+  function syncSoon() {
+    if (!syncCodeNow()) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => syncNow(), 5000);
+  }
+  // write the merged copy into this device: recipes, deletes, then the lists
+  // Edits and deletes made on this device while the sync was on the network are newer than `merged`:
+  // they are kept, and the function returns true so another sync sends them.
+  async function applyMerged(merged) {
+    const recs = merged.recipes || {};
+    const del = Object.assign({}, merged.del || {});
+    for (const [id, t] of Object.entries(LS.get("syncDel", {}) || {})) if (!(del[id] >= t)) del[id] = t;
+    const gone = (r) => del[r.id] !== undefined && del[r.id] >= (+r.at || 0);
+    let again = false;
+    const next = [];
+    for (const r of S.mine.slice()) {
+      if (recs[r.id]) continue;
+      if (!gone(r)) { next.push(r); again = true; continue; } // added here during this sync: keep it
+      await dbDel("recipes", r.id).catch(() => {});
+      await dbDel("photos", r.id).catch(() => {});
+      forgetPhoto(r.id);
+    }
+    for (const id of Object.keys(recs)) {
+      const r = recs[id];
+      const cur = S.mine.find((x) => x.id === id);
+      if (cur && (+cur.at || 0) > (+r.at || 0)) { next.push(cur); again = true; continue; }
+      if (!cur && gone(r)) { again = true; continue; } // deleted here during this sync
+      if (!cur || JSON.stringify(cur) !== JSON.stringify(r)) {
+        await dbPut("recipes", r);
+        if (!r.photo) { await dbDel("photos", id).catch(() => {}); forgetPhoto(id); }
+      }
+      next.push(r);
+    }
+    S.mine = next;
+    for (const f of SYNC_FIELDS) {
+      const fv = merged.fields && merged.fields[f];
+      if (!fv) continue;
+      if ((syncAt[f] || 0) > (+fv.at || 0)) { again = true; continue; } // changed here during this sync
+      if (f === "have") { S.have = new Set(fv.v || []); S.example = false; LS.set("have", [...S.have]); }
+      else if (SYNC_SETS.has(f)) S[f] = new Set(fv.v || []);
+      else S[f] = fv.v == null ? S[f] : fv.v;
+      if (f !== "have") LS.set(f, SYNC_SETS.has(f) ? [...S[f]] : S[f]);
+      syncAt[f] = +fv.at || 0;
+      syncSeen[f] = JSON.stringify(syncValue(f));
+    }
+    if (MKStock) MKStock.setUnits(S.units);
+    LS.set("syncAt", syncAt); LS.set("syncSeen", syncSeen); LS.set("syncDel", del);
+    render();
+    return again;
+  }
+  // photos travel one at a time, after the doc: upload ours, download theirs.
+  // `before` = each recipe's photoAt on this device before the merge replaced the recipes.
+  async function syncPhotos(merged, base, code, before) {
+    const up = LS.get("syncPhotos", {}) || {};
+    for (const id of Object.keys(merged.recipes || {})) {
+      const r = merged.recipes[id];
+      if (!r.photo) continue;
+      const at = +r.photoAt || 0;
+      const cur = S.mine.find((x) => x.id === id);
+      const localAt = before[id] || 0;
+      const blob = await dbGet("photos", id).catch(() => null);
+      if (at > localAt || !blob) {
+        const res = await fetch(base + "/sync/photo?id=" + encodeURIComponent(id), { headers: { "X-Sync-Code": code } });
+        if (!res.ok) continue;
+        await dbPut("photos", await res.blob(), id);
+        forgetPhoto(id);
+        if (cur) { cur.photo = true; cur.photoAt = at; await dbPut("recipes", cur); }
+        up[id] = at; LS.set("syncPhotos", up);
+      } else if (up[id] !== at) {
+        const res = await fetch(base + "/sync/photo?id=" + encodeURIComponent(id), { method: "PUT", headers: { "X-Sync-Code": code, "Content-Type": blob.type || "image/jpeg" }, body: blob });
+        if (res.ok) { up[id] = at; LS.set("syncPhotos", up); }
+      }
+    }
+  }
+  async function syncPut(base, hdr, remote, merged) {
+    try {
+      const res = await fetch(base + "/sync", { method: "PUT", headers: Object.assign({ "Content-Type": "application/json" }, hdr), body: JSON.stringify({ rev: remote ? +remote.rev || 0 : 0, doc: merged }) });
+      const body = await res.json().catch(() => null);
+      return { ok: res.ok && !!body && body.ok === true, status: res.status, body };
+    } catch (e) { return { ok: false, status: 0, body: null }; }
+  }
+  async function syncNow() {
+    const code = syncCodeNow();
+    if (!code) return;
+    if (syncBusy) { syncAgain = true; return; }
+    if (!navigator.onLine) { setSyncStatus("Offline"); return; }
+    syncBusy = true;
+    setSyncStatus("Syncing…");
+    const base = syncBase(), hdr = { "X-Sync-Code": code };
+    try {
+      const g = await fetch(base + "/sync", { headers: hdr });
+      const gj = await g.json().catch(() => null);
+      if (!gj || !gj.ok) throw new Error((gj && gj.error) || "the helper didn't answer");
+      let remote = gj.doc || null;
+      let merged = MK.syncMerge(syncLocalDoc(), remote);
+      let newRev = remote ? +remote.rev || 0 : 0;
+      if (JSON.stringify(merged) !== JSON.stringify(remote)) {
+        let res = await syncPut(base, hdr, remote, merged);
+        if (res.status === 409) {
+          remote = res.body && res.body.doc ? res.body.doc : null;
+          merged = MK.syncMerge(syncLocalDoc(), remote);
+          res = await syncPut(base, hdr, remote, merged);
+        }
+        if (!res.ok) throw new Error((res.body && res.body.error) || "couldn't save the change");
+        newRev = res.body && typeof res.body.rev === "number" ? res.body.rev : newRev + 1;
+      }
+      const before = {};
+      for (const r of S.mine) before[r.id] = +r.photoAt || 0;
+      if (await applyMerged(merged)) syncAgain = true;
+      await syncPhotos(merged, base, code, before);
+      LS.set("syncRev", newRev); LS.set("syncLast", Date.now());
+      setSyncStatus("");
+      if (S.view === "settings") renderSettings();
+    } catch (e) {
+      const msg = String((e && e.message) || "");
+      setSyncStatus(/set up/.test(msg) ? "Helper not set up for sync yet" : "Couldn't sync: " + (msg || "no answer"));
+      if (S.view === "settings") renderSettings();
+    } finally {
+      syncBusy = false;
+      if (syncAgain) { syncAgain = false; syncSoon(); }
+    }
+  }
+
+  function stampSyncFields(now) {
+    for (const f of SYNC_FIELDS) { syncAt[f] = now; syncSeen[f] = JSON.stringify(syncValue(f)); }
+    LS.set("syncAt", syncAt); LS.set("syncSeen", syncSeen);
+  }
+  function startSync() {
+    LS.set("syncCode", MK.syncCode());
+    stampSyncFields(Date.now());
+    LS.set("syncRev", 0);
+    renderSettings();
+    syncNow();
+  }
+  function joinSync() {
+    S.sheet = "joinSync";
+    openSheet((panel) => {
+      panel.append(bar("Join with a code"));
+      panel.append(h("h2", { id: "sheetTitle", text: "Join with a code" }));
+      panel.append(h("p", { class: "hint", style: "margin:8px 0 12px", text: "Type the sync code from your other device. Its kitchen, lists and recipes come here, and your own recipes are added to it." }));
+      const inp = h("input", { class: "input", id: "joinCode", type: "text", autocapitalize: "characters", spellcheck: "false", placeholder: "ABCD-EFGH-JKLM-NPQR-STUV-WXYZ" });
+      const msg = h("p", { class: "hint", style: "color:var(--tomato)", "aria-live": "assertive" });
+      const go = async () => {
+        const code = MK.syncCodeClean(inp.value);
+        if (!code) { msg.textContent = "That code isn't right. It has 24 letters and numbers."; inp.focus(); return; }
+        // a typo must not quietly start a new, empty shared kitchen
+        msg.textContent = "Checking the code…";
+        try {
+          const gj = await (await fetch(syncBase() + "/sync", { headers: { "X-Sync-Code": code } })).json().catch(() => null);
+          if (!gj || !gj.ok) { msg.textContent = "Couldn't reach the helper: " + ((gj && gj.error) || "no answer") + "."; return; }
+          if (!gj.doc) { msg.textContent = "No kitchen uses that code. Check it on the other device and try again."; inp.focus(); return; }
+        } catch (e) { msg.textContent = "You need to be online to join."; return; }
+        LS.set("syncCode", code);
+        stampSyncFields(0);
+        LS.set("syncRev", 0);
+        closeSheet(true);
+        renderSettings();
+        await syncNow();
+        renderSettings();
+      };
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+      panel.append(inp, h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", onclick: go }, "Join"), h("button", { class: "btn", type: "button", onclick: closeSheet }, "Cancel")), msg);
+      inp.focus();
+    });
+  }
+  function turnOffSync() {
+    if (!confirm("Turn off sync on this device? Your kitchen stays here; the other device keeps its copy.")) return;
+    for (const k of ["syncCode", "syncAt", "syncSeen", "syncDel", "syncRev", "syncLast", "syncPhotos"]) { try { localStorage.removeItem("mk." + k); } catch (e) {} }
+    syncAt = {}; syncSeen = {}; syncStatus = "";
+    renderSettings();
+  }
+  function copySyncCode() {
+    const code = syncCodeNow();
+    if (!code) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(() => toast("Sync code copied")).catch(() => toast("Code: " + code));
+    else toast("Code: " + code);
   }
 
   // ---------- online library (TheMealDB) ----------
@@ -2279,7 +2520,11 @@
     render();
     { const o = LS.get("lastOrder", null); if (o && !o.confirmed && !o.sent) askSent(); else checkArrivals(); }
     // draw as soon as each source answers; never wait on one before showing the other
-    dbAll("recipes").then((m) => { S.mine = m || []; render(); backupNudge(); }).catch(() => {});
+    dbAll("recipes").then((m) => { S.mine = m || []; render(); backupNudge(); if (syncCodeNow()) syncNow(); }).catch(() => {});
+    // sync: on start, when the connection comes back, when the page is shown, and every 5 minutes
+    window.addEventListener("online", () => { if (syncCodeNow()) syncNow(); });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && syncCodeNow()) syncNow(); });
+    setInterval(() => { if (document.visibilityState === "visible" && syncCodeNow()) syncNow(); }, 5 * 60 * 1000);
     const n = await loadFeed(false);
     render();
     prefetchPhotos();

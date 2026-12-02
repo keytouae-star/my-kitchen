@@ -843,7 +843,57 @@
     return wsum ? Math.round((sum / wsum) * 100) / 100 : 0;
   }
 
-  const api = { KITCHEN_OF, kitchenOf, cleanLine, estimateMinutes, COUNTS_AS, GROUPS, CATALOG, BASICS_DEFAULT, EQUIPMENT, EQUIP_DEFAULT, matchLine, matchOne, cleanName, scaleLine, swapText, swapRecipe, fromMealDB, fromSchema, fromPaste, splitSteps, stepMinutes, inferDiet, inferEquipment, slug, finish, ISSUES, ISSUE_IDS, perIssues, adjustNotes, tasteProfile, splitPoints, familyScore };
+  // ---------- Sync between devices (v31) ----------
+  // One shared copy: { v:1, rev, recipes:{id:recipe}, del:{id:ms}, fields:{name:{v,at}} }.
+  // Newest `at` wins per recipe and per field; a delete wins when del[id] >= recipe.at.
+  const SYNC_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const SYNC_KEEP_DEL = 90 * 24 * 60 * 60 * 1000;
+  function syncMerge(a, b) {
+    const A = a && typeof a === "object" ? a : {};
+    const B = b && typeof b === "object" ? b : {};
+    const doc = { v: 1, rev: Math.max(+A.rev || 0, +B.rev || 0), recipes: {}, del: {}, fields: {} };
+    const atOf = (r) => +(r && r.at) || 0;
+    for (const src of [A.recipes || {}, B.recipes || {}]) {
+      for (const id of Object.keys(src)) {
+        const r = src[id];
+        if (!r || typeof r !== "object") continue;
+        if (!doc.recipes[id] || atOf(r) > atOf(doc.recipes[id])) doc.recipes[id] = Object.assign({}, r);
+      }
+    }
+    for (const src of [A.del || {}, B.del || {}]) {
+      for (const id of Object.keys(src)) {
+        const t = +src[id] || 0;
+        if (t > (doc.del[id] || 0)) doc.del[id] = t;
+      }
+    }
+    for (const id of Object.keys(doc.recipes)) {
+      if (doc.del[id] !== undefined && doc.del[id] >= atOf(doc.recipes[id])) delete doc.recipes[id];
+    }
+    const now = Date.now();
+    for (const id of Object.keys(doc.del)) if (now - doc.del[id] > SYNC_KEEP_DEL) delete doc.del[id];
+    for (const src of [A.fields || {}, B.fields || {}]) {
+      for (const name of Object.keys(src)) {
+        const f = src[name];
+        if (!f || typeof f !== "object") continue;
+        if (!doc.fields[name] || (+f.at || 0) > (+doc.fields[name].at || 0)) doc.fields[name] = { v: f.v, at: +f.at || 0 };
+      }
+    }
+    return doc;
+  }
+  function syncCode() {
+    const bytes = new Uint8Array(24);
+    if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(bytes);
+    else for (let i = 0; i < 24; i++) bytes[i] = Math.floor(Math.random() * 256);
+    let s = "";
+    for (let i = 0; i < 24; i++) s += SYNC_ALPHABET[bytes[i] % SYNC_ALPHABET.length];
+    return s.match(/.{4}/g).join("-");
+  }
+  function syncCodeClean(s) {
+    const t = String(s || "").toUpperCase().replace(/[\s-]+/g, "");
+    return t.length === 24 && /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]+$/.test(t) ? t : "";
+  }
+
+  const api = { KITCHEN_OF, kitchenOf, cleanLine, estimateMinutes, COUNTS_AS, GROUPS, CATALOG, BASICS_DEFAULT, EQUIPMENT, EQUIP_DEFAULT, matchLine, matchOne, cleanName, scaleLine, swapText, swapRecipe, fromMealDB, fromSchema, fromPaste, splitSteps, stepMinutes, inferDiet, inferEquipment, slug, finish, ISSUES, ISSUE_IDS, perIssues, adjustNotes, tasteProfile, splitPoints, familyScore, syncMerge, syncCode, syncCodeClean };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.MK = api;
 })(typeof window !== "undefined" ? window : globalThis);
