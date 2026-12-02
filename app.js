@@ -1949,6 +1949,10 @@
           const gj = await (await fetch(syncBase() + "/sync", { headers: { "X-Sync-Code": code } })).json().catch(() => null);
           if (!gj || !gj.ok) { msg.textContent = "Couldn't reach the helper: " + ((gj && gj.error) || "no answer") + "."; return; }
           if (!gj.doc) { msg.textContent = "No kitchen uses that code. Check it on the other device and try again."; inp.focus(); return; }
+          // joining takes the other kitchen's lists; warn if this device has its own kitchen to lose
+          const mine = S.example ? 0 : S.have.size;
+          const theirs = ((gj.doc.fields && gj.doc.fields.have && gj.doc.fields.have.v) || []).length;
+          if (mine && !confirm("This device has " + mine + " kitchen items. Joining replaces this device's lists (kitchen, shopping, plan) with the other kitchen's (" + theirs + " items). Save a backup first (Settings → Save backup file). Join anyway?")) { msg.textContent = "Not joined. Your kitchen is unchanged."; return; }
         } catch (e) { msg.textContent = "You need to be online to join."; return; }
         LS.set("syncCode", code);
         stampSyncFields(0);
