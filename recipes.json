@@ -1,6 +1,6 @@
 {
-  "version": 12,
-  "updated": "2026-11-27",
+  "version": 13,
+  "updated": "2026-12-02",
   "recipes": [
     {
       "id": "shakshuka",
@@ -6263,6 +6263,537 @@
         "artist": "Srini297",
         "license": "CC BY-SA 4.0",
         "page": "https://commons.wikimedia.org/wiki/File:Pineapple_Juice_in_Glass_Jar.jpg"
+      }
+    },
+    {
+      "id": "lamb_kabsa",
+      "name": "Lamb kabsa",
+      "cuisine": "Gulf & Arabic",
+      "minutes": 150,
+      "serves": 6,
+      "diet": "meat",
+      "equipment": [
+        "stove"
+      ],
+      "need": [
+        "1 kg lamb pieces on the bone",
+        "3 cups basmati rice, washed and soaked 30 minutes",
+        "2 onions, chopped",
+        "3 tomatoes, chopped",
+        "2 tbsp tomato paste",
+        "2 tbsp kabsa spice mix"
+      ],
+      "extra": [
+        "4 cloves garlic, crushed",
+        "1 cinnamon stick",
+        "4 cardamom pods",
+        "4 whole cloves",
+        "2 bay leaves",
+        "1 dried lime, pierced",
+        "1 carrot, grated",
+        "1 green chilli",
+        "¼ cup raisins",
+        "¼ cup toasted almonds"
+      ],
+      "steps": [
+        "Fry the onions in 4 tbsp oil for 8 minutes until golden. Add the garlic and green chilli for 1 minute.",
+        "Add the lamb and brown it on all sides for 8 minutes.",
+        "Stir in the kabsa spice, cinnamon, cardamom, cloves, bay leaves and dried lime for 1 minute, then the tomatoes, tomato paste and carrot. Cook 5 minutes.",
+        "Add 6 cups hot water and 2 tsp salt. Cover and simmer on low for 1½ hours until the lamb is tender.",
+        "Lift out the lamb. Measure the broth: you need 4½ cups (top up with water or boil down). Bring it to the boil and add the drained rice.",
+        "Cover tightly and cook on the lowest heat for 25 minutes. Meanwhile brown the lamb under the grill or in a hot pan for 5 minutes.",
+        "Pile the rice on a big platter, put the lamb on top and scatter the raisins and almonds over."
+      ],
+      "pressure": "Brown the onions, lamb, spices and tomatoes as above, add 5 cups water and 2 tsp salt, and cook 30 minutes at high pressure. Then cook the rice in 4½ cups of the broth as above.",
+      "tip": "Kabsa spice mix is sold ready-made in every Gulf supermarket. Baharat works too.",
+      "taste": [
+        "savoury",
+        "rich"
+      ],
+      "image": "photos/lamb_kabsa.jpg",
+      "imageCredit": {
+        "artist": "Basel15 at en.wikipedia",
+        "license": "Public domain",
+        "page": "https://commons.wikimedia.org/wiki/File:Kabsa.jpg"
+      }
+    },
+    {
+      "id": "chicken_mandi",
+      "name": "Chicken mandi (smoky chicken and rice)",
+      "cuisine": "Gulf & Arabic",
+      "minutes": 120,
+      "serves": 4,
+      "diet": "meat",
+      "equipment": [
+        "stove",
+        "oven"
+      ],
+      "need": [
+        "1 whole chicken, cut in quarters",
+        "2½ cups basmati rice, washed and soaked 30 minutes",
+        "1 onion, chopped",
+        "2 tbsp mandi spice mix",
+        "3 tbsp ghee or butter"
+      ],
+      "extra": [
+        "4 cloves garlic, crushed",
+        "1 tsp turmeric",
+        "1 cinnamon stick",
+        "4 cardamom pods",
+        "4 whole cloves",
+        "2 bay leaves",
+        "1 dried lime, pierced",
+        "a pinch of saffron in 2 tbsp warm water",
+        "¼ cup raisins",
+        "¼ cup toasted almonds"
+      ],
+      "steps": [
+        "Rub the chicken with 1 tbsp of the ghee, the mandi spice, turmeric, garlic and 1½ tsp salt. Leave for 30 minutes (or overnight in the fridge).",
+        "In an oven-safe pot, fry the onion in the rest of the ghee for 6 minutes. Add the cinnamon, cardamom, cloves, bay leaves and dried lime for 1 minute.",
+        "Add the drained rice, 3½ cups boiling water and 1 tsp salt. Bring to the boil.",
+        "Set an oven rack over the pot (or put the chicken straight on the rice) and roast at 200°C for 50 minutes, until the chicken is golden and the rice is tender. Cover the rice with foil if it dries out.",
+        "Sprinkle the saffron water over the rice.",
+        "For the smoky taste (optional): heat a small piece of charcoal on the gas flame until red, put it in a small foil cup on the rice, drop ½ tsp ghee on it, cover the pot tightly and leave 10 minutes. Take the charcoal out.",
+        "Serve the rice on a platter with the chicken on top, scattered with raisins and almonds."
+      ],
+      "tip": "Real mandi is cooked in a pit oven; the hot coal and ghee trick gives the same smoky taste at home. Open a window while you do it.",
+      "taste": [
+        "savoury",
+        "rich"
+      ],
+      "image": "photos/chicken_mandi.jpg",
+      "imageCredit": {
+        "artist": "Kavali Chandrakanth KCK",
+        "license": "CC0",
+        "page": "https://commons.wikimedia.org/wiki/File:Chicken_Mandi_At_Arabian_Mandi_Hyderabad.jpg"
+      }
+    },
+    {
+      "id": "mutabbaq",
+      "name": "Mutabbaq (stuffed pan-fried pastry)",
+      "cuisine": "Gulf & Arabic",
+      "minutes": 60,
+      "serves": 4,
+      "diet": "meat",
+      "equipment": [
+        "stove"
+      ],
+      "need": [
+        "2 cups flour",
+        "300 g minced beef",
+        "1 onion, finely chopped",
+        "2 leeks or 4 spring onions, finely chopped",
+        "3 eggs"
+      ],
+      "extra": [
+        "1 tomato, finely diced",
+        "1 tsp cumin",
+        "½ tsp ground coriander",
+        "a handful of parsley, chopped"
+      ],
+      "steps": [
+        "Mix the flour, 1 tsp salt, 1 tbsp oil and about ¾ cup lukewarm water. Knead 5 minutes until soft and smooth. Cut into 4 balls, coat with oil, cover and rest 30 minutes.",
+        "Fry the onion in 1 tbsp oil for 5 minutes, add the beef, cumin, coriander, ½ tsp salt and some pepper and cook 8 minutes until dry. Leave to cool.",
+        "Beat the eggs and stir in the cooled meat, leeks, tomato and parsley.",
+        "Oil the worktop and stretch one ball with oiled hands into a very thin sheet, about 30 cm across.",
+        "Spoon a quarter of the filling into the middle and fold the four sides over it to make a square parcel.",
+        "Fry in a hot pan with 1 tbsp oil for 3-4 minutes per side until golden and crisp. Repeat with the rest. Cut into squares and serve hot."
+      ],
+      "tip": "Cook the meat until all the liquid is gone and let it cool, or the pastry goes soggy.",
+      "taste": [
+        "savoury"
+      ],
+      "image": "photos/mutabbaq.jpg",
+      "imageCredit": {
+        "artist": "Mojackjutaily",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Murtabak.jpg"
+      }
+    },
+    {
+      "id": "jareesh",
+      "name": "Jareesh (cracked wheat with chicken and yogurt)",
+      "cuisine": "Gulf & Arabic",
+      "minutes": 150,
+      "serves": 6,
+      "diet": "meat",
+      "equipment": [
+        "stove"
+      ],
+      "need": [
+        "2 cups jareesh (coarse cracked wheat), soaked overnight",
+        "500 g chicken pieces",
+        "1 onion, chopped",
+        "1 cup laban or plain yogurt",
+        "1 tsp cumin"
+      ],
+      "extra": [
+        "1 dried lime, pierced",
+        "1 tomato, chopped",
+        "3 tbsp ghee, to serve",
+        "1 onion, thinly sliced, fried golden, to serve",
+        "1 green chilli"
+      ],
+      "steps": [
+        "Put the chicken, chopped onion, dried lime, green chilli and 8 cups water in a big pot. Bring to the boil and skim off the foam.",
+        "Add the drained wheat and 1½ tsp salt. Cover and simmer on low for 1½ hours, stirring every 15 minutes so it doesn't stick. Add hot water if it gets too thick.",
+        "Lift out the chicken, remove the skin and bones, shred the meat and stir it back in with the cumin (and the tomato, if using).",
+        "Simmer 15 minutes more, stirring, until thick and creamy like porridge.",
+        "Take off the heat and stir in the laban or yogurt.",
+        "Serve in bowls with melted ghee poured on top and the fried onions."
+      ],
+      "pressure": "Put the chicken, onion, dried lime, soaked wheat, salt and 6 cups water in the pot. Cook 30 minutes at high pressure and let the pressure drop by itself. Shred the chicken, then finish from step 3.",
+      "tip": "Stir the yogurt in off the heat so it doesn't split. Jareesh is sold in packets next to the harees wheat.",
+      "taste": [
+        "savoury",
+        "rich"
+      ]
+    },
+    {
+      "id": "qursan",
+      "name": "Qursan (thin bread in meat and vegetable stew)",
+      "cuisine": "Gulf & Arabic",
+      "minutes": 100,
+      "serves": 5,
+      "diet": "meat",
+      "equipment": [
+        "stove"
+      ],
+      "need": [
+        "500 g lamb or chicken pieces",
+        "2 cups wholemeal flour",
+        "1 onion, chopped",
+        "2 tomatoes, chopped",
+        "2 zucchini, in chunks",
+        "1 tsp turmeric",
+        "1 tsp baharat"
+      ],
+      "extra": [
+        "1 carrot, in chunks",
+        "1 cup pumpkin, in chunks",
+        "1 potato, in chunks",
+        "1 dried lime, pierced",
+        "1 tsp cumin",
+        "1 tbsp tomato paste",
+        "1 green chilli"
+      ],
+      "steps": [
+        "For the bread, mix the flour, ½ tsp salt and about ¾ cup water into a firm dough. Knead 3 minutes, cover and rest 20 minutes.",
+        "Fry the onion in 3 tbsp oil for 6 minutes. Add the meat, turmeric, baharat and cumin and brown 5 minutes.",
+        "Add the tomatoes and tomato paste for 3 minutes, then 6 cups water, 1½ tsp salt, the dried lime and green chilli. Simmer 45 minutes (25 for chicken).",
+        "Meanwhile cut the dough into 4, roll each very thin and cook in a dry hot pan 2 minutes per side until dry and spotted brown. Leave to cool and crisp.",
+        "Add the carrot, pumpkin, potato and zucchini to the stew and simmer 20 minutes until tender.",
+        "Tear the bread into pieces in a deep dish, ladle the hot broth over and leave 5 minutes to soak. Put the meat and vegetables on top and serve."
+      ],
+      "tip": "The bread should be dry and crisp before it goes in, so it soaks up the broth but still holds its shape.",
+      "taste": [
+        "savoury"
+      ]
+    },
+    {
+      "id": "saleeg",
+      "name": "Saleeg (creamy rice in milk with roast chicken)",
+      "cuisine": "Gulf & Arabic",
+      "minutes": 90,
+      "serves": 4,
+      "diet": "meat",
+      "equipment": [
+        "stove",
+        "oven"
+      ],
+      "need": [
+        "1 whole chicken, cut in quarters",
+        "1½ cups short-grain rice (Egyptian or Calrose)",
+        "3 cups full-fat milk",
+        "3 tbsp ghee or butter",
+        "1 onion, halved"
+      ],
+      "extra": [
+        "1 cinnamon stick",
+        "4 cardamom pods",
+        "4 whole cloves",
+        "2 bay leaves",
+        "½ tsp white pepper"
+      ],
+      "steps": [
+        "Put the chicken, onion, cinnamon, cardamom, cloves, bay leaves, 1½ tsp salt and 8 cups water in a pot. Bring to the boil, skim, and simmer 35 minutes.",
+        "Lift out the chicken. Strain the broth and keep 5 cups of it.",
+        "Put the washed rice in the pot with 4 cups of the broth and simmer, stirring now and then, for 20 minutes until soft.",
+        "Meanwhile brush the chicken with 1 tbsp melted ghee, sprinkle with salt and pepper and roast at 220°C for 15-20 minutes until golden.",
+        "Add the milk and white pepper to the rice and cook 10-15 minutes more, stirring, until thick and creamy. Add more broth if it gets too stiff.",
+        "Stir in the rest of the ghee. Spread the rice on a platter and put the chicken on top."
+      ],
+      "tip": "A Hijazi favourite from Taif and Jeddah. Short-grain rice makes it creamy; long-grain stays too separate.",
+      "taste": [
+        "savoury",
+        "rich"
+      ],
+      "image": "photos/saleeg.jpg",
+      "imageCredit": {
+        "artist": "Basil343",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Chicken_Saleeg.jpg"
+      }
+    },
+    {
+      "id": "masoub",
+      "name": "Masoub (banana and bread mash)",
+      "cuisine": "Gulf & Arabic",
+      "minutes": 15,
+      "serves": 2,
+      "diet": "veg",
+      "equipment": [
+        "stove"
+      ],
+      "tags": [
+        "breakfast",
+        "sweet"
+      ],
+      "need": [
+        "2 very ripe bananas",
+        "2 wholemeal Arabic breads",
+        "2 tbsp ghee or butter",
+        "2 tbsp honey"
+      ],
+      "extra": [
+        "2 tbsp cream (qishta)",
+        "¼ tsp cardamom",
+        "1 tbsp toasted almonds",
+        "1 tbsp raisins"
+      ],
+      "steps": [
+        "Tear the bread into small pieces, or pulse it in a blender to coarse crumbs.",
+        "Melt the ghee in a pan over low heat and toast the bread 2 minutes.",
+        "Add the bananas and mash them into the bread with a fork or potato masher, adding a splash of hot water if it's dry.",
+        "Stir in the honey and cardamom and cook 2 minutes until warm and well mixed.",
+        "Serve warm, topped with the cream, almonds, raisins and more honey."
+      ],
+      "tip": "Use bananas with black spots: the riper they are, the sweeter it gets.",
+      "taste": [
+        "sweet",
+        "rich"
+      ],
+      "image": "photos/masoub.jpg",
+      "imageCredit": {
+        "artist": "SharabSalam",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Yemeni_Masoob.jpg"
+      }
+    },
+    {
+      "id": "maqshush",
+      "name": "Maqshush (thin breads with ghee and date syrup)",
+      "cuisine": "Gulf & Arabic",
+      "minutes": 50,
+      "serves": 4,
+      "diet": "veg",
+      "equipment": [
+        "stove"
+      ],
+      "tags": [
+        "breakfast",
+        "sweet"
+      ],
+      "need": [
+        "1 cup wholemeal flour",
+        "1 cup flour",
+        "1 egg",
+        "1 tsp yeast",
+        "1 cup milk",
+        "4 tbsp ghee, melted",
+        "date syrup (dibs), to drizzle"
+      ],
+      "extra": [
+        "1 tbsp sugar",
+        "¼ tsp cardamom"
+      ],
+      "steps": [
+        "Whisk both flours, the yeast, sugar, cardamom and a pinch of salt. Add the egg, milk and about ½ cup warm water to make a smooth batter that pours like thick cream.",
+        "Cover and leave in a warm place for 30 minutes until bubbly.",
+        "Heat a non-stick pan over medium heat and wipe it with a little ghee. Pour in a ladle of batter and tilt the pan to spread it thin.",
+        "Cook 1-2 minutes until the top is set and full of holes, flip and cook 30 seconds more. Stack the breads as they cook.",
+        "Tear the breads into small pieces. Heat the ghee in the pan and toss the pieces in it for 2-3 minutes until hot and a little crisp at the edges.",
+        "Tip into a dish and drizzle with date syrup. Eat warm."
+      ],
+      "tip": "A winter breakfast from Hail. Honey works instead of date syrup.",
+      "taste": [
+        "sweet",
+        "rich"
+      ],
+      "image": "photos/maqshush.jpg",
+      "imageCredit": {
+        "artist": "هيئة فنون الطهي في السعودية",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:%D8%B7%D8%A8%D9%82_%D8%A7%D9%84%D9%85%D9%82%D8%B4%D9%88%D8%B4_%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A.jpg"
+      }
+    },
+    {
+      "id": "hininy",
+      "name": "Hininy (warm dates with bread and ghee)",
+      "cuisine": "Gulf & Arabic",
+      "minutes": 20,
+      "serves": 4,
+      "diet": "veg",
+      "equipment": [
+        "stove"
+      ],
+      "tags": [
+        "sweet"
+      ],
+      "need": [
+        "250 g soft dates, pitted",
+        "3 slices brown bread",
+        "4 tbsp ghee",
+        "½ tsp cardamom"
+      ],
+      "extra": [
+        "a pinch of saffron"
+      ],
+      "steps": [
+        "Crumble the bread into fine crumbs with your fingers or a few pulses in a blender.",
+        "Toast the crumbs in a dry pan over medium heat for 3 minutes until crisp.",
+        "Melt the ghee in the pan over low heat, add the dates and mash them with a spoon for 5 minutes until soft and smooth.",
+        "Add the toasted crumbs, cardamom and saffron and mix well for 2 minutes until it comes together as a soft dough.",
+        "Press into a small dish or shape into balls. Serve warm with Saudi coffee."
+      ],
+      "tip": "More bread makes it firmer, more dates make it softer and sweeter.",
+      "taste": [
+        "sweet",
+        "rich"
+      ],
+      "image": "photos/hininy.jpg",
+      "imageCredit": {
+        "artist": "Slayym",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Hininy_Vestival_in_Unayzah_2020-1.jpg"
+      }
+    },
+    {
+      "id": "sambusa",
+      "name": "Sambusa (meat pastry triangles)",
+      "cuisine": "Gulf & Arabic",
+      "minutes": 50,
+      "serves": 6,
+      "diet": "meat",
+      "equipment": [
+        "stove|oven|airfryer"
+      ],
+      "need": [
+        "300 g minced beef",
+        "1 onion, finely chopped",
+        "4 spring onions, chopped",
+        "20 samosa sheets",
+        "1 tsp baharat"
+      ],
+      "extra": [
+        "a handful of parsley, chopped",
+        "½ tsp cumin",
+        "1 tbsp flour, mixed with 2 tbsp water to seal"
+      ],
+      "steps": [
+        "Fry the onion in 1 tbsp oil for 5 minutes. Add the beef, baharat, cumin, 1 tsp salt and some pepper and cook 8 minutes until dry and browned.",
+        "Take off the heat, stir in the spring onions and parsley and leave to cool.",
+        "Put a heaped spoon of filling at one end of a samosa sheet and fold it over and over into a triangle. Seal the end with the flour paste.",
+        "Cook: deep-fry in hot oil 3-4 minutes until golden; or brush with oil and air fry at 190°C for 10 minutes; or bake at 200°C for 15-18 minutes, turning once.",
+        "Drain on paper and serve hot."
+      ],
+      "tip": "The classic Ramadan starter. Freeze them uncooked on a tray, then bag them; cook from frozen with 2-3 extra minutes.",
+      "taste": [
+        "savoury"
+      ],
+      "image": "photos/sambusa.jpg",
+      "imageCredit": {
+        "artist": "Ralbahitha",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Vegetarian_Samosa.jpg"
+      }
+    },
+    {
+      "id": "saudi_coffee",
+      "name": "Saudi coffee (gahwa) with dates",
+      "cuisine": "Gulf & Arabic",
+      "minutes": 20,
+      "serves": 6,
+      "diet": "vegan",
+      "equipment": [
+        "stove"
+      ],
+      "tags": [
+        "drink",
+        "hot"
+      ],
+      "need": [
+        "3 tbsp light-roast Arabic coffee, ground",
+        "1 tbsp ground cardamom",
+        "dates, to serve"
+      ],
+      "extra": [
+        "a pinch of saffron",
+        "2 whole cloves"
+      ],
+      "steps": [
+        "Bring 4 cups water to the boil in a small pot.",
+        "Add the coffee, lower the heat and simmer gently for 10 minutes, without a lid.",
+        "Take off the heat for 2 minutes so the grounds settle.",
+        "Add the cardamom (and cloves), put back on the heat and simmer 2 minutes more. Add the saffron.",
+        "Leave 3 minutes to settle, then pour slowly through a fine strainer into a flask, leaving the grounds behind.",
+        "Serve in small cups, only a third full, with dates on the side."
+      ],
+      "tip": "Arabic coffee is sold already roasted light and ground. Cardamom should be the strongest taste; go easy on the cloves and saffron.",
+      "taste": [
+        "light"
+      ],
+      "image": "photos/saudi_coffee.jpg",
+      "imageCredit": {
+        "artist": "Slywire",
+        "license": "CC BY-SA 4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Arabic_coffee_with_dates.jpg"
+      }
+    },
+    {
+      "id": "kleija",
+      "name": "Kleija (date-filled cardamom cookies)",
+      "cuisine": "Gulf & Arabic",
+      "minutes": 75,
+      "serves": 8,
+      "diet": "veg",
+      "equipment": [
+        "oven"
+      ],
+      "tags": [
+        "sweet"
+      ],
+      "need": [
+        "3 cups flour",
+        "½ cup ghee or butter, melted",
+        "1 tsp yeast",
+        "½ cup milk, warm",
+        "300 g soft dates, pitted",
+        "2 tsp cardamom"
+      ],
+      "extra": [
+        "2 tbsp sugar",
+        "a pinch of saffron",
+        "1 egg, beaten, to brush",
+        "1 tbsp sesame seeds"
+      ],
+      "steps": [
+        "Mix the flour, sugar, yeast, 1 tsp of the cardamom and a pinch of salt. Rub in the ghee, then add the warm milk and knead to a soft dough. Cover and rest 30 minutes.",
+        "Mash the dates with 1 tbsp ghee, the rest of the cardamom and the saffron into a smooth paste.",
+        "Divide the dough into 16 balls. Flatten each into a 10 cm round, put a heaped teaspoon of date paste in the middle, pinch closed and press into a 1 cm thick disc, seam down.",
+        "Press a pattern on top with a fork or the rim of a small cup.",
+        "Put on a lined tray, brush with egg and sprinkle with sesame seeds.",
+        "Bake at 180°C for 20 minutes until golden. Cool before eating; they keep 1 week in a tin."
+      ],
+      "tip": "The famous cookie of Qassim. Ready-made date paste (ajwa) saves the mashing.",
+      "taste": [
+        "sweet"
+      ],
+      "image": "photos/kleija.jpg",
+      "imageCredit": {
+        "artist": "Abodi009",
+        "license": "CC BY-SA 3.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Kleeja_1.JPG"
       }
     }
   ]
