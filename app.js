@@ -5,7 +5,7 @@
   const MKStock = window.MKStock;
   const MEALDB = "https://www.themealdb.com/api/json/v1/1/";
   const QUICK_MIN = 20;
-  const APP_VERSION = 32; // shown in Settings so you can tell the tablet has updated
+  const APP_VERSION = 33; // shown in Settings so you can tell the tablet has updated
   const EXAMPLE = ["egg", "onion", "garlic", "tomato", "potato", "rice", "pasta", "cheese", "milk", "butter", "lemon", "bread", "cumin", "paprika", "soy_sauce", "chicken", "canned_tomato", "flour", "sugar", "baking_powder"];
   const BASIC_CHOICES = ["salt", "pepper", "oil", "water", "sugar", "flour", "vinegar", "butter", "ghee", "garlic", "onion", "rice", "cumin", "turmeric"];
 
@@ -453,6 +453,8 @@
   function familyScore(r) {
     return MK.familyScore(S.cookLog[r.id] || [], eatingNames());
   }
+  // a recipe is "New" for a week, until it has been opened once
+  const isNew = (r) => !!(r && r.newAt && !r.seenNew && Date.now() - r.newAt < 7 * 864e5);
   function card(r, sc, onclick) {
     const fav = S.favs.has(r.id);
     const meta = [r.cuisine, timeText(r), r.diet === "vegan" ? "Vegan" : r.diet === "veg" ? "Vegetarian" : ""].filter(Boolean).join(" · ");
@@ -466,6 +468,7 @@
         (() => { const ln = lastNote(r.id); const downs = ln ? Object.entries(ln.who || {}).filter(([, v]) => v === "down") : []; const nm = downs.map(([n]) => n); return downs.length ? h("span", { class: "pill bad small", text: "👎 " + (nm.length > 2 ? nm.slice(0, 2).join(", ") + " +" + (nm.length - 2) : nm.join(", ")), title: nm.join(", ") }) : null; })(),
         (() => { const ln = lastNote(r.id); const v = ln ? Object.values(ln.who || {}) : []; return v.filter((x) => x === "up").length >= 2 && !v.some((x) => x === "down" || x === "mid") ? h("span", { class: "pill good small", text: "❤ Everyone liked" }) : null; })(),
         S.hiddenRecipes.has(r.id) ? h("span", { class: "pill small", text: "Hidden" }) : null,
+        isNew(r) ? h("span", { class: "pill good small", style: "justify-self:start", text: "New" }) : null,
         sc ? h("span", { class: "meter", "aria-hidden": "true" }, h("span", { style: "width:" + Math.round(sc.frac * 100) + "%" })) : null,
         sc && sc.soon && sc.soon.length ? h("span", { class: "soon-line", text: "⏰ Uses " + sc.soon.map((k) => label(k, ex).toLowerCase()).join(", ") }) : null,
         sc ? (sc.miss.length
@@ -586,6 +589,8 @@
   function openRecipe(id, preview) {
     const r = preview || byId(id);
     if (!r) return;
+    const stored = isMine(r.id) ? byId(r.id) : null;
+    if (stored && !stored.seenNew) { stored.seenNew = true; saveMine(stored).catch(() => {}); }
     S.sheet = "recipe";
     keepAwake();
     let serves = r.serves || 2;
@@ -609,6 +614,7 @@
       });
       panel.append(h("h2", { id: "sheetTitle", text: r.name }));
       panel.append(h("p", { class: "meta-line", text: [r.cuisine, timeText(r) || "time not given", r.diet === "vegan" ? "Vegan" : r.diet === "veg" ? "Vegetarian" : ""].filter(Boolean).join(" · ") }));
+      if (r.auto === "ai") panel.append(h("p", { class: "hint", style: "margin:0 0 10px", text: "Written by AI. Check amounts and timings before cooking." }));
       const sc = score(r);
       panel.append(h("p", null, sc.miss.length ? h("span", { class: "pill warn", text: `Missing ${sc.miss.length} of ${sc.total}` }) : h("span", { class: "pill good", text: "You have everything" }),
         !eqOK(r) ? h("span", { class: "pill bad", style: "margin-left:6px", text: "Needs: " + equipText(r) }) : null,
@@ -1603,8 +1609,9 @@
       wrap.append(h("section", { class: "bucket" }, h("h3", null, title, h("span", { class: "pill good", text: items.length })), extraEl || null,
         items.length ? h("div", { class: "grid" }, items.map((r) => card(r, score(r)))) : h("p", { class: "hint", text: q ? "None match your search." : "None yet." })));
     };
-    sec("Mine and saved", mine, !mine.length && !q ? h("p", { class: "hint", style: "margin-bottom:10px", text: "Recipes you add, paste, import or edit show up here." }) : null);
-    sec("Built-in", built);
+    const fresh = all.filter((r) => isNew(r) && !S.hidden.has(r.id));
+    if (fresh.length) sec("New", fresh);
+    sec("Mine and saved", mine, !mine.length && !q ? h("p", { class: "hint", style: "margin-bottom:10px", text: "Recipes you add, paste, import or edit show up here." }) : null);    sec("Built-in", built);
     if (hidden.length) {
       wrap.append(h("section", { class: "bucket" }, h("h3", null, "Hidden", h("span", { class: "pill warn", text: hidden.length })),
         h("ul", { class: "list" }, hidden.map((r) => h("li", null, h("span", { class: "grow", text: r.name }), h("button", { class: "btn small", type: "button", onclick: () => { S.hidden.delete(r.id); saveState(); render(); toast("Recipe is back"); } }, "Bring back"))))));
@@ -1686,6 +1693,20 @@
         h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: startSync }, "Start sync on this device"), h("button", { class: "btn", type: "button", onclick: joinSync }, "Join with a code")),
         h("p", { class: "hint", id: "syncStatus", style: "margin-top:8px", text: syncStatus }),
       ]));
+    }
+    const autoBox = $("#autoBox");
+    if (autoBox) {
+      const on = aiOn(), picked = aiKitchens();
+      autoBox.replaceChildren(
+        h("label", { class: "row", style: "gap:8px;align-items:center;margin-bottom:10px" },
+          h("input", { type: "checkbox", checked: on, onchange: (e) => { LS.set("aiOn", e.target.checked); renderSettings(); } }),
+          h("span", { text: "Add AI recipes too (up to 3 a day)" })),
+        h("div", { class: "chips", style: "padding:0" }, AI_KITCHENS.map((k) => chip(k, picked.includes(k), () => {
+          const cur = aiKitchens();
+          const next = cur.includes(k) ? cur.filter((x) => x !== k) : cur.concat(k);
+          LS.set("aiKitchens", next.length ? next : [k]);
+          renderSettings();
+        }))));
     }
   }
   async function makeBackup() {
@@ -2039,7 +2060,30 @@
     LS.set("seenMdb", [...seen]);
     const items = recipes.map((r) => ({ recipe: r, sc: score(r) })).sort((a, b) => a.sc.miss.length - b.sc.miss.length);
     out.replaceChildren(...items.map(onlineCard));
-    return items.length;
+    return items;
+  }
+  // save library finds by themselves, the same way the card's Save button does (cap 20 a day)
+  async function autoSaveLibrary(items) {
+    const today = todayKey();
+    const day = LS.get("autoDay", null);
+    const used = day && day.day === today ? +day.n || 0 : 0;
+    const left = Math.max(0, 20 - used);
+    if (!left) return 0;
+    const names = new Set(allRecipes(true).map((r) => MK.slug(r.name)));
+    let saved = 0;
+    for (const it of items) {
+      if (saved >= left) break;
+      const r = it && it.recipe ? it.recipe : it;
+      if (!r || !r.name || names.has(MK.slug(r.name))) continue;
+      const copy = JSON.parse(JSON.stringify(r));
+      copy.auto = "library";
+      copy.newAt = Date.now();
+      await saveImported(copy);
+      names.add(MK.slug(copy.name));
+      saved++;
+    }
+    if (saved) LS.set("autoDay", { day: today, n: used + saved });
+    return saved;
   }
   async function updateAll() {
     const btn = $("#updateTop");
@@ -2049,13 +2093,66 @@
       const n = await loadFeed(true);
       setView("online");
       $("#onlineMsg").textContent = "Looking for recipes you haven't seen yet…";
-      const found = await discover(10);
-      const listMsg = n < 0 ? "Couldn't reach your recipe list right now." : n ? `${plural(n, "new recipe")} added to your list.` : `Your recipe list is up to date (${allRecipes().length} recipes).`;
-      $("#onlineMsg").textContent = listMsg + (found ? ` Here are ${found} recipes you haven't seen from the free online library. Tap one to look, then Save the ones you like.` : " The online library didn't answer; try again later.");
-      if (n > 0) toast(plural(n, "new recipe") + " added");
+      const items = await discover(10);
+      const libSaved = await autoSaveLibrary(items);
+      const ai = await aiRecipes();
+      const total = libSaved + ai.saved.length;
+      const parts = [];
+      if (libSaved) parts.push(`${libSaved} from the online library`);
+      if (ai.saved.length) parts.push(`${plural(ai.saved.length, "AI recipe")}: ${ai.kitchens.join(", ")}`);
+      const head = total
+        ? `${plural(total, "new recipe")} added${parts.length ? " (" + parts.join(", ") + ")" : ""}. Find them under My recipes → New.`
+        : n > 0 ? `${plural(n, "new recipe")} added to your list.`
+        : n < 0 ? "Couldn't reach your recipe list right now."
+        : `No new recipes this time (${allRecipes().length} recipes).`;
+      $("#onlineMsg").textContent = head + (items.length && !libSaved ? ` Here are ${plural(items.length, "recipe")} you haven't seen from the free online library. Tap one to look, then Save the ones you like.` : items.length ? " The library ones are below too." : "");
+      if (total || n > 0) toast(plural(total || n, "new recipe") + " added");
+      render();
     } finally {
       btn.disabled = false; btn.textContent = "↻ Update";
     }
+  }
+
+  // ---------- AI recipes for the kitchens the free library lacks ----------
+  const AI_KITCHENS = ["Gulf & Arabic", "Mediterranean", "Persian", "Asian", "Indian & Pakistani", "Western", "Mexican"];
+  const aiOn = () => LS.get("aiOn", true) !== false;
+  function aiKitchens() {
+    const v = LS.get("aiKitchens", null);
+    const picked = Array.isArray(v) ? v.filter((k) => AI_KITCHENS.includes(k)) : [];
+    return picked.length ? picked : ["Gulf & Arabic"];
+  }
+  async function aiRecipes() {
+    if (!aiOn() || !navigator.onLine || !S.helper) return { saved: [], kitchens: [] };
+    const today = todayKey();
+    const day = LS.get("aiDay", null);
+    const used = day && day.day === today ? +day.n || 0 : 0;
+    if (used >= 3) return { saved: [], kitchens: [] };
+    const kitchens = aiKitchens();
+    const next = (+LS.get("aiNext", 0) || 0) % kitchens.length;
+    const kitchen = kitchens[next];
+    LS.set("aiNext", (next + 1) % kitchens.length);
+    // the AI's own earlier recipes go first, so the 300-name cap never drops the ones it could repeat
+    const all = allRecipes(true);
+    const avoid = all.filter((r) => r.auto === "ai").concat(all.filter((r) => r.auto !== "ai"))
+      .map((r) => String(r.name || "").slice(0, 80)).filter(Boolean).slice(0, 300);
+    try {
+      const res = await fetch(helperBase() + "/newrecipes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kitchen, avoid, count: 3 }) });
+      const j = await res.json();
+      if (!j || !j.ok || !Array.isArray(j.recipes)) return { saved: [], kitchens: [] };
+      LS.set("aiDay", { day: today, n: used + 1 });
+      const names = new Set(allRecipes(true).map((r) => MK.slug(r.name)));
+      const saved = [];
+      for (const raw of j.recipes) {
+        if (!raw || !raw.name || names.has(MK.slug(raw.name))) continue;
+        const r = MK.finish({ name: raw.name, cuisine: raw.cuisine || kitchen, minutes: raw.minutes, serves: raw.serves || 4, need: raw.need, extra: raw.extra || [], steps: raw.steps, tip: raw.tip || "", source: "mine", id: "mine_ai_" + MK.slug(raw.name) + "_" + Date.now().toString(36) });
+        MK.swapRecipe(r);
+        r.auto = "ai"; r.newAt = Date.now();
+        await saveMine(r);
+        names.add(MK.slug(r.name));
+        saved.push(r);
+      }
+      return { saved, kitchens: [kitchen] };
+    } catch (e) { return { saved: [], kitchens: [] }; }
   }
 
   // ---------- website import ----------
