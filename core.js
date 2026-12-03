@@ -96,7 +96,8 @@
 
     tea: ["Tea bags", "drinks", "black tea, tea bags, tea bag, red tea"],
     loose_tea: ["Loose tea", "drinks", "loose tea, loose leaf tea, loose black tea, loose red tea, loose tea leaves, tea leaves"],
-    green_tea: ["Green tea", "drinks", "green tea bags, gunpowder tea, chinese green tea"],
+    green_tea: ["Green tea bags", "drinks", "green tea bags, green tea bag, chinese green tea"],
+    loose_green_tea: ["Loose green tea", "drinks", "loose green tea, loose leaf green tea, loose gunpowder tea, gunpowder tea, loose green tea leaves"],
     coffee: ["Coffee", "drinks", "instant coffee, ground coffee, espresso, nescafe, coffee powder, strong coffee"],
     sparkling_water: ["Sparkling water / soda", "drinks", "soda water, sparkling water, club soda, soda"],
     chia: ["Chia or basil seeds", "jar", "chia seeds, basil seeds, sabja, tukmaria"],
@@ -234,7 +235,7 @@
   const PHRASE_RE = PHRASES.map(([w, k]) => [new RegExp("(^|[^a-z])" + esc(w) + "(s|es)?(?![a-z])", "i"), k, w]);
 
   // a more specific item also covers the general one (cherry tomatoes work where a recipe says tomatoes)
-  const COUNTS_AS = { cherry_tomato: "tomato", red_cabbage: "cabbage", rocket: "lettuce", loose_tea: "tea" };
+  const COUNTS_AS = { cherry_tomato: "tomato", red_cabbage: "cabbage", rocket: "lettuce", loose_tea: "tea", loose_green_tea: "green_tea" };
   // Every cuisine name (old built-in names and online-library areas) belongs to one kitchen.
   const KITCHEN_OF = {
     "Middle Eastern": "Gulf & Arabic", "Emirati / Gulf": "Gulf & Arabic", Egyptian: "Gulf & Arabic", Syrian: "Gulf & Arabic", "Saudi Arabian": "Gulf & Arabic", Lebanese: "Gulf & Arabic", Emirati: "Gulf & Arabic",

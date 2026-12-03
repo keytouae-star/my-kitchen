@@ -42,6 +42,8 @@
     noodles: { unit: "g", buy: [400, 800], low: 100, pc: 100 },
     tea: { unit: "pcs", buy: [20, 50, 100], low: 5 },
     loose_tea: { unit: "g", buy: [100, 250, 500], low: 50 },
+    green_tea: { unit: "pcs", buy: [20, 50, 100], low: 5 },
+    loose_green_tea: { unit: "g", buy: [100, 250, 500], low: 50 },
   };
 
   // Which unit each switchable item is counted in right now ("pcs" or "g").
