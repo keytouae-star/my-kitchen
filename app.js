@@ -899,7 +899,7 @@
 
   // "How did it go?" after cooking: the family's reactions and what to change next time
   const CHANGE_CHOICES = ["Less sweet", "Sweeter", "Less spicy", "Spicier", "Less salt", "More salt", "More sauce", "Less oil", "Softer", "Crispier", "Bigger portion", "Smaller portion"];
-  const REACTIONS = [["up", "👍"], ["mid", "😐"], ["down", "👎"]];
+  const REACTIONS = [["up", "👍", "Liked it"], ["mid", "😐", "Okay"], ["down", "👎", "Didn't like"]];
   function openFeedback(r, addingNames) {
     S.sheet = "feedback";
     openSheet((panel) => {
@@ -942,8 +942,8 @@
           issueRow.hidden = !show;
           if (!show) { delete per[n]; for (const c of issueChips) c.setAttribute("aria-pressed", "false"); }
         };
-        for (const [v, emo] of REACTIONS) {
-          const b = h("button", { class: "chip", type: "button", "aria-pressed": "false", "aria-label": n + " " + emo, text: emo });
+        for (const [v, emo, word] of REACTIONS) {
+          const b = h("button", { class: "chip", type: "button", "aria-pressed": "false", "aria-label": n + " " + word, text: emo + " " + word });
           b.addEventListener("click", () => {
             const on = who[n] === v;
             delete who[n];
