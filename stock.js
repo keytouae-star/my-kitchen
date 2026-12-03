@@ -40,6 +40,8 @@
     lentils: { unit: "g", buy: [500, 1000], low: 150, cup: 200 },
     oats: { unit: "g", buy: [500, 1000], low: 100, cup: 90 },
     noodles: { unit: "g", buy: [400, 800], low: 100, pc: 100 },
+    tea: { unit: "pcs", buy: [20, 50, 100], low: 5 },
+    loose_tea: { unit: "g", buy: [100, 250, 500], low: 50 },
   };
 
   // Which unit each switchable item is counted in right now ("pcs" or "g").
